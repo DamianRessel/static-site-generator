@@ -1,4 +1,5 @@
 import re
+from typing import Text
 from textnode import TextNode, TextType
 
 
@@ -22,6 +23,69 @@ def split_nodes_delimiter(old_nodes, delimiter, text_type):
                         new_nodes.append(TextNode(split_node[i], node.text_type))
             case _:
                 new_nodes.append(node)
+
+    return new_nodes
+
+
+def split_nodes_image(old_nodes):
+    new_nodes = []
+
+    for node in old_nodes:
+        if not node.text:
+            continue
+
+        images = extract_markdown_images(node.text)
+        original_text = node.text
+        cut_text = ""
+
+        if not images:
+            new_nodes.append(node)
+            continue
+
+        for i in range(len(images)):
+            image_alt = images[i][0]
+            image_url = images[i][1]
+
+            if not cut_text:
+                split_text = original_text.split(f"![{image_alt}]({image_url})", 1)
+            else:
+                split_text = cut_text.split(f"![{image_alt}]({image_url})", 1)
+
+            cut_text = split_text[1]
+
+            new_nodes.append(TextNode(split_text[0], TextType.TEXT))
+            new_nodes.append(TextNode(image_alt, TextType.IMAGE, image_url))
+
+    return new_nodes
+
+
+def split_nodes_link(old_nodes):
+    new_nodes = []
+
+    for node in old_nodes:
+        if not node.text:
+            continue
+
+        links = extract_markdown_links(node.text)
+        original_text = node.text
+        cut_text = ""
+
+        if not links:
+            new_nodes.append(node)
+            continue
+        for i in range(len(links)):
+            link_alt = links[i][0]
+            link_url = links[i][1]
+
+            if not cut_text:
+                split_text = original_text.split(f"[{link_alt}]({link_url})", 1)
+            else:
+                split_text = cut_text.split(f"[{link_alt}]({link_url})", 1)
+
+            cut_text = split_text[1]
+
+            new_nodes.append(TextNode(split_text[0], TextType.TEXT))
+            new_nodes.append(TextNode(link_alt, TextType.LINK, link_url))
 
     return new_nodes
 
