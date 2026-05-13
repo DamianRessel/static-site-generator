@@ -56,6 +56,9 @@ def split_nodes_image(old_nodes):
             new_nodes.append(TextNode(split_text[0], TextType.TEXT))
             new_nodes.append(TextNode(image_alt, TextType.IMAGE, image_url))
 
+        if cut_text:
+            new_nodes.append(TextNode(cut_text, TextType.TEXT))
+
     return new_nodes
 
 
@@ -86,6 +89,20 @@ def split_nodes_link(old_nodes):
 
             new_nodes.append(TextNode(split_text[0], TextType.TEXT))
             new_nodes.append(TextNode(link_alt, TextType.LINK, link_url))
+
+        if cut_text:
+            new_nodes.append(TextNode(cut_text, TextType.TEXT))
+
+    return new_nodes
+
+
+def text_to_textnodes(text):
+    node = TextNode(text, TextType.TEXT)
+    new_nodes = split_nodes_image([node])
+    new_nodes = split_nodes_link(new_nodes)
+    new_nodes = split_nodes_delimiter(new_nodes, "`", TextType.CODE)
+    new_nodes = split_nodes_delimiter(new_nodes, "_", TextType.ITALIC)
+    new_nodes = split_nodes_delimiter(new_nodes, "**", TextType.BOLD)
 
     return new_nodes
 
