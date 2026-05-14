@@ -107,6 +107,23 @@ def text_to_textnodes(text):
     return new_nodes
 
 
+def markdown_to_blocks(markdown):
+    blocks = markdown.split("\n\n")
+    delete_blocks = []
+
+    for i in range(len(blocks)):
+        if not blocks[i]:
+            delete_blocks.append(i)
+
+        blocks[i] = blocks[i].strip()
+        blocks[i] = blocks[i].strip("\n")
+
+    for index in delete_blocks:
+        del blocks[index]
+
+    return blocks
+
+
 def extract_markdown_images(text):
     return re.findall(r"!\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
 
