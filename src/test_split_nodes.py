@@ -1,6 +1,6 @@
 import unittest
 from textnode import TextNode, TextType
-from markdown_blocks import markdown_to_blocks
+from markdown import markdown_to_blocks
 from splitnodes import (
     split_nodes_image,
     split_nodes_link,

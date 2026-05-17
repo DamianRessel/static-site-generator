@@ -31,20 +31,3 @@ def block_to_block_type(block):
             return BlockType.ORDERED_LIST
 
     return BlockType.PARAGRAPH
-
-
-def markdown_to_blocks(markdown):
-    blocks = markdown.split("\n\n")
-    delete_blocks = []
-
-    for i in range(len(blocks)):
-        if not blocks[i]:
-            delete_blocks.append(i)
-
-        blocks[i] = blocks[i].strip()
-        blocks[i] = blocks[i].strip("\n")
-
-    for index in delete_blocks:
-        del blocks[index]
-
-    return blocks
