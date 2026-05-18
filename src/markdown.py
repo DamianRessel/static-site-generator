@@ -1,5 +1,4 @@
-from re import split
-from htmlnode import HTMLNode, LeafNode, ParentNode
+from htmlnode import HTMLNode, ParentNode
 from splitnodes import text_to_textnodes
 from blocks import BlockType, block_to_block_type
 from textnode import TextNode, TextType, text_node_to_html_node
@@ -29,19 +28,11 @@ def markdown_to_html_node(markdown):
     for block in blocks:
         block_type = block_to_block_type(block)
         node = HTMLNode()
-        tag = ""
-        split_block = []
+        parents = []
 
         match block_type:
             case BlockType.HEADING:
-                # needs rework
-                split_block = block.split("\n", maxsplit=1)
-                header = split_block[0]
-
-                tag = f"h{header.count('#')}"
-                value = header.replace("#", "").lstrip()
-
-                node = LeafNode(tag, value)
+                parents = text_to_parents(block)
 
             case BlockType.CODE:
                 block = block.strip("```").lstrip("\n")
@@ -50,18 +41,14 @@ def markdown_to_html_node(markdown):
                 node = ParentNode("pre", [html_node])
 
             case BlockType.QUOTE:
-                # needs rework
-                tag = "blockquote"
-                block = block.lstrip(">")
-                children = text_to_children(block)
-                node = ParentNode(tag, children)
+                parents = text_to_parents(block)
 
             case BlockType.UNORDERED_LIST:
-                children = list_to_children(block)
+                children = text_to_parents(block)
                 node = ParentNode("ul", children)
 
             case BlockType.ORDERED_LIST:
-                children = list_to_children(block)
+                children = text_to_parents(block)
                 node = ParentNode("ol", children)
 
             case BlockType.PARAGRAPH:
@@ -69,27 +56,33 @@ def markdown_to_html_node(markdown):
                 children = text_to_children(block)
                 node = ParentNode("p", children)
 
-        html_nodes.append(node)
-
-        if len(split_block) > 1:
-            html_nodes.append(markdown_to_html_node(split_block[1]))
+        if parents:
+            html_nodes.extend(parents)
+        else:
+            html_nodes.append(node)
 
     return ParentNode("div", html_nodes)
 
 
-# To do: adjust maybe
-def list_to_children(text):
+def text_to_parents(text):
     items = text.split("\n")
-    list_children = []
+    parents = []
 
     for item in items:
         split_index = text.find(" ") + 1
+        prefix = item[:split_index]
         value = item[split_index:]
+        tag = "li"
+
+        if "#" in prefix:
+            tag = f"h{prefix.count('#')}"
+        if ">" in prefix:
+            tag = "blockquote"
 
         children = text_to_children(value)
-        list_children.append(ParentNode("li", children))
+        parents.append(ParentNode(tag, children))
 
-    return list_children
+    return parents
 
 
 def text_to_children(text):
